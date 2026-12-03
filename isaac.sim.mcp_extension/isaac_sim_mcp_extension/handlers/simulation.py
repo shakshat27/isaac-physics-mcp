@@ -76,6 +76,7 @@ def step(
     num_steps: int = 1,
     observe_prims: Optional[Sequence[str]] = None,
     observe_joints: Optional[Sequence[str]] = None,
+    observe_joint_dynamics: bool = False,
 ) -> Dict[str, Any]:
     try:
         # num_steps reached three different code paths unvalidated and each did
@@ -112,7 +113,12 @@ def step(
                     "step_simulation is for a frozen timeline."
                 ),
             }
-        result = adapter.step(num_steps=num_steps, observe_prims=observe_prims, observe_joints=observe_joints)
+        step_kwargs: Dict[str, Any] = {}
+        if observe_joint_dynamics:
+            step_kwargs["observe_joint_dynamics"] = True
+        result = adapter.step(
+            num_steps=num_steps, observe_prims=observe_prims, observe_joints=observe_joints, **step_kwargs
+        )
         out = {
             "status": "success",
             "message": f"Stepped {num_steps} frames",
@@ -192,11 +198,16 @@ def get_simulation_state(adapter: IsaacAdapterBase) -> Dict[str, Any]:
         return {"status": "error", "message": str(e)}
 
 
-def get_physics_state_handler(adapter: IsaacAdapterBase, prim_path: Optional[str] = None) -> Dict[str, Any]:
+def get_physics_state_handler(
+    adapter: IsaacAdapterBase, prim_path: Optional[str] = None, enable_contacts: bool = False
+) -> Dict[str, Any]:
     try:
         if not prim_path:
             return {"status": "error", "message": "prim_path is required"}
-        result = adapter.get_physics_state(prim_path)
+        if enable_contacts:
+            result = adapter.get_physics_state(prim_path, enable_contacts=True)
+        else:
+            result = adapter.get_physics_state(prim_path)
         return {"status": "success", **result}
     except Exception as e:
         return {"status": "error", "message": str(e)}

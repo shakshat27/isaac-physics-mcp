@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from . import dynamics
 from .base import IsaacAdapterBase, collect_prims, drop_stale_bytecode, find_joint_drive, spherical_to_cartesian
 from .transforms import observed_position, read_transform, set_transform
 from .units import gain_units, limit_units, normalize_gain, normalize_limit
@@ -753,6 +754,25 @@ class IsaacAdapterV6(IsaacAdapterBase):
                 positions_list.append(0.0)
         return positions_list
 
+    def _articulation_dynamics(self, prim_path: str) -> Tuple[Optional[List[float]], Optional[List[float]]]:
+        """(velocities, efforts) per dof from the physics view; None for a read it cannot serve.
+
+        Efforts are the measured joint efforts (N*m angular, N linear), not the
+        drive's commanded limit. Each read is independent so one missing method
+        on a build costs only that field.
+        """
+
+        def _read(getter: str) -> Optional[List[float]]:
+            def _op():
+                self._ensure_physics_world()
+                art = self._new_articulation(prim_path)
+                return dynamics.to_flat_list(getattr(art, getter)())
+
+            values, served = self._try_articulation(_op)
+            return values if served else None
+
+        return _read("get_dof_velocities"), _read("get_dof_efforts")
+
     def get_joint_config(self, prim_path: str) -> Dict[str, Any]:
         from pxr import Usd, UsdPhysics
 
@@ -774,6 +794,7 @@ class IsaacAdapterV6(IsaacAdapterBase):
         except Exception:
             pass
 
+        dyn = dynamics.joint_dynamics(joint_names, *self._articulation_dynamics(prim_path))
         joints_info = []
         for desc in Usd.PrimRange(prim):
             if desc.IsA(UsdPhysics.RevoluteJoint) or desc.IsA(UsdPhysics.PrismaticJoint):
@@ -814,6 +835,9 @@ class IsaacAdapterV6(IsaacAdapterBase):
                         joint_data["actual_position"] = current_pos_list[idx]
                     if idx < len(runtime_targets):
                         joint_data["target_position"] = float(runtime_targets[idx])
+                    for src, dst in (("joint_velocities", "actual_velocity"), ("joint_efforts", "measured_effort")):
+                        if src in dyn and jname in dyn[src]:
+                            joint_data[dst] = dyn[src][jname]
                     if joint_data.get("target_position") is not None and "actual_position" in joint_data:
                         joint_data["position_error"] = joint_data["target_position"] - joint_data["actual_position"]
                 joints_info.append(joint_data)
@@ -834,6 +858,8 @@ class IsaacAdapterV6(IsaacAdapterBase):
         }
         if warnings:
             result["warnings"] = warnings
+        if "dynamics_warning" in dyn:
+            result["dynamics_warning"] = dyn["dynamics_warning"]
         return result
 
     # ── Physics ────────────────────────────────────────────
@@ -1309,7 +1335,9 @@ class IsaacAdapterV6(IsaacAdapterBase):
             self._apply_gravity(scene_path, gravity)
         return scene_path
 
-    def get_physics_state(self, prim_path: str) -> Dict[str, Any]:
+    def get_physics_state(
+        self, prim_path: str, enable_contacts: bool = False, include_contact: bool = True
+    ) -> Dict[str, Any]:
         from pxr import UsdPhysics
 
         stage = self.get_stage()
@@ -1364,7 +1392,8 @@ class IsaacAdapterV6(IsaacAdapterBase):
                     "one at rest. Step the simulation at least once, and check get_isaac_logs."
                 )
 
-        result["contacts"] = []
+        if include_contact and (has_rb or result["collision_enabled"]):
+            result["contact"] = self.contact_state(prim, prim_path, enable=enable_contacts)
         return result
 
     # ── Sensors ────────────────────────────────────────────
@@ -1726,6 +1755,7 @@ class IsaacAdapterV6(IsaacAdapterBase):
         num_steps: int = 1,
         observe_prims: Optional[List[str]] = None,
         observe_joints: Optional[List[str]] = None,
+        observe_joint_dynamics: bool = False,
     ) -> Dict[str, Any]:
         # SimulationManager.step pumps only the physics pipeline (no asyncio
         # event-loop reentry), which avoids the "Cannot enter into task" errors
@@ -1882,7 +1912,7 @@ class IsaacAdapterV6(IsaacAdapterBase):
                     state.update(observed_position(self.get_prim_transform(path)))
                 if prim.HasAPI(UsdPhysics.RigidBodyAPI):
                     try:
-                        ps = self.get_physics_state(path)
+                        ps = self.get_physics_state(path, include_contact=False)
                         state["linear_velocity"] = ps.get("linear_velocity", [0, 0, 0])
                         state["angular_velocity"] = ps.get("angular_velocity", [0, 0, 0])
                     except Exception:
@@ -1897,7 +1927,10 @@ class IsaacAdapterV6(IsaacAdapterBase):
                     positions = self.get_joint_positions(path)
                     names = self._get_joint_names(path)
                     joints_dict = dict(zip(names, positions)) if names else {"positions": positions}
-                    joint_states.append({"prim_path": path, "joints": joints_dict})
+                    entry = {"prim_path": path, "joints": joints_dict}
+                    if observe_joint_dynamics:
+                        entry.update(dynamics.joint_dynamics(names, *self._articulation_dynamics(path)))
+                    joint_states.append(entry)
                 except Exception as e:
                     joint_states.append({"prim_path": path, "error": str(e)})
             result["joint_states"] = joint_states

@@ -70,7 +70,10 @@ def register_tools(mcp: FastMCP, get_connection: "Callable[[], IsaacConnection]"
 
     @mcp.tool("step_simulation")
     def step_simulation(
-        num_steps: int = 1, observe_prims: Optional[List[str]] = None, observe_joints: Optional[List[str]] = None
+        num_steps: int = 1,
+        observe_prims: Optional[List[str]] = None,
+        observe_joints: Optional[List[str]] = None,
+        observe_joint_dynamics: bool = False,
     ) -> str:
         """Advance the simulation by exactly N physics frames on a FROZEN timeline.
 
@@ -88,6 +91,7 @@ def register_tools(mcp: FastMCP, get_connection: "Callable[[], IsaacConnection]"
                 cannot be read — the frame is always named, as in get_prim_info.
                 Rigid bodies also return linear/angular velocity.
             observe_joints: Articulation prim paths to observe (returns joint positions).
+            observe_joint_dynamics: Also return joint velocities, efforts.
         """
         try:
             conn = get_connection()
@@ -96,6 +100,8 @@ def register_tools(mcp: FastMCP, get_connection: "Callable[[], IsaacConnection]"
                 params["observe_prims"] = observe_prims
             if observe_joints is not None:
                 params["observe_joints"] = observe_joints
+            if observe_joint_dynamics:
+                params["observe_joint_dynamics"] = True
             result = conn.send_command("simulation.step", params)
             return json.dumps(result, indent=2)
         except Exception as e:
@@ -167,7 +173,7 @@ def register_tools(mcp: FastMCP, get_connection: "Callable[[], IsaacConnection]"
             return json.dumps({"status": "error", "message": str(e)})
 
     @mcp.tool("get_physics_state")
-    def get_physics_state(prim_path: str) -> str:
+    def get_physics_state(prim_path: str, enable_contacts: bool = False) -> str:
         """Diagnostic tool: get physics state for a prim.
 
         Returns rigid body status, velocities, kinematic flag, and collision info.
@@ -187,7 +193,10 @@ def register_tools(mcp: FastMCP, get_connection: "Callable[[], IsaacConnection]"
         """
         try:
             conn = get_connection()
-            result = conn.send_command("simulation.get_physics_state", {"prim_path": prim_path})
+            params: Dict[str, Any] = {"prim_path": prim_path}
+            if enable_contacts:
+                params["enable_contacts"] = True
+            result = conn.send_command("simulation.get_physics_state", params)
             return json.dumps(result, indent=2)
         except Exception as e:
             return json.dumps({"status": "error", "message": str(e)})

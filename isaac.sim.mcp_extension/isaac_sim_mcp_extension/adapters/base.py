@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from . import dynamics
 from .units import denormalize_gain, gain_units, normalize_gain
 
 if TYPE_CHECKING:
@@ -414,8 +415,11 @@ class IsaacAdapterBase(ABC):
         ...
 
     @abstractmethod
-    def get_physics_state(self, prim_path: str) -> Dict[str, Any]:
-        """Return physics state for a prim: rigid body, mass, velocities, contacts."""
+    def get_physics_state(self, prim_path: str, enable_contacts: bool = False) -> Dict[str, Any]:
+        """Return physics state for a prim: rigid body, mass, velocities, contact.
+
+        enable_contacts opts the prim in to contact reporting; see contact_state.
+        """
         ...
 
     # ── Sensor lifecycle ───────────────────────────────────
@@ -801,6 +805,93 @@ class IsaacAdapterBase(ABC):
         """How the last set_joint_positions call reached the robot."""
         return getattr(self, "_joint_command_source", self.JOINT_COMMAND_ARTICULATION)
 
+    # ── Contacts ───────────────────────────────────────────
+
+    CONTACT_REPORT_SCHEMA = "PhysxContactReportAPI"
+
+    def _contact_sim_view(self) -> Any:
+        """The live physics tensor view, or None when there is not one."""
+        try:
+            from isaacsim.core.simulation_manager import SimulationManager
+        except Exception:
+            return None
+        for getter in ("get_physics_simulation_view", "get_physics_sim_view"):
+            fn = getattr(SimulationManager, getter, None)
+            if fn is None:
+                continue
+            try:
+                view = fn()
+            except Exception:
+                view = None
+            if view is not None:
+                return view
+        return None
+
+    def contact_state(self, prim: Any, prim_path: str, enable: bool = False) -> Dict[str, Any]:
+        """Net contact force on a rigid body, or a labelled reason there is none.
+
+        This replaced a hard-coded ``contacts: []``, which told an agent
+        debugging a failed grasp that nothing was touching anything, always.
+        Every outcome here is explicit: ``measured`` carries a force vector;
+        everything else carries a ``status`` and a ``message``, never a zero.
+
+        PhysX only reports contacts for bodies carrying PhysxContactReportAPI,
+        and the tensor view only sees the schema once it is rebuilt -- so
+        enable_contacts applies it and answers ``pending_view_rebuild``;
+        stop_simulation then step_simulation makes the next read live. Newton
+        has no equivalent contact view here.
+        """
+        if self.engine == self.ENGINE_NEWTON:
+            return dynamics.contact_status(
+                dynamics.CONTACT_UNSUPPORTED,
+                "Contact forces are not available on the Newton engine; use PhysX (isaac-sim.sh).",
+            )
+        try:
+            has_schema = self.CONTACT_REPORT_SCHEMA in prim.GetAppliedSchemas()
+        except Exception:
+            has_schema = False
+        if not has_schema:
+            if not enable:
+                return dynamics.contact_status(
+                    dynamics.CONTACT_NOT_ENABLED,
+                    "Contact reporting is off for this prim, so no contact data exists. Call "
+                    "get_physics_state again with enable_contacts=true, then stop_simulation and "
+                    "step_simulation so the physics view picks it up.",
+                )
+            try:
+                from pxr import PhysxSchema
+
+                api = PhysxSchema.PhysxContactReportAPI.Apply(prim)
+                threshold = api.GetThresholdAttr()
+                if threshold:
+                    threshold.Set(0.0)
+            except Exception as exc:
+                return dynamics.contact_status(
+                    dynamics.CONTACT_UNAVAILABLE, f"could not enable contact reporting on {prim_path}: {exc}"
+                )
+            return dynamics.contact_status(
+                dynamics.CONTACT_PENDING,
+                "Contact reporting enabled. It takes effect once the physics view is rebuilt: call "
+                "stop_simulation, then step_simulation, then read get_physics_state again.",
+            )
+        view = self._contact_sim_view()
+        if view is None:
+            return dynamics.contact_status(
+                dynamics.CONTACT_UNAVAILABLE,
+                "No physics tensor view is available. Step the simulation at least once and retry.",
+            )
+        try:
+            dt = float(self.get_simulation_state().get("physics_dt", 1.0 / 60.0))
+        except Exception:
+            dt = 1.0 / 60.0
+        result = dynamics.read_net_contact(view, prim_path, dt)
+        if result.get("status") == dynamics.CONTACT_UNAVAILABLE:
+            result["message"] += (
+                " If contact reporting was enabled after the last stop, call stop_simulation then "
+                "step_simulation to rebuild the view."
+            )
+        return result
+
     def _stage_has_physics_scene(self) -> bool:
         """True when the stage carries at least one PhysicsScene prim."""
         try:
@@ -929,7 +1020,11 @@ class IsaacAdapterBase(ABC):
 
     @abstractmethod
     def step(
-        self, num_steps: int = 1, observe_prims: Optional[List[str]] = None, observe_joints: Optional[List[str]] = None
+        self,
+        num_steps: int = 1,
+        observe_prims: Optional[List[str]] = None,
+        observe_joints: Optional[List[str]] = None,
+        observe_joint_dynamics: bool = False,
     ) -> Dict[str, Any]:
         """Step the simulation forward and optionally observe prim/joint states.
 
@@ -937,6 +1032,7 @@ class IsaacAdapterBase(ABC):
             num_steps: Number of frames to step.
             observe_prims: Prim paths to snapshot after stepping (transform + velocity).
             observe_joints: Articulation paths to snapshot (joint positions).
+            observe_joint_dynamics: Also return joint velocities and measured efforts for observe_joints.
         """
         ...
 

@@ -753,7 +753,10 @@ class IsaacAdapterV5(IsaacAdapterBase):
                 self._ensure_physics_world()
                 art = SingleArticulation(prim_path=prim_path)
                 art.initialize()
-                return dynamics.to_flat_list(getattr(art, getter)())
+                fn = getattr(art, getter, None)
+                if fn is None:
+                    return None  # this build lacks the getter: not a stale view, don't rebuild
+                return dynamics.to_flat_list(fn())
 
             values, served = self._try_articulation(_op)
             return values if served else None
@@ -979,7 +982,7 @@ class IsaacAdapterV5(IsaacAdapterBase):
                 pass
 
         if include_contact and (has_rb or result["collision_enabled"]):
-            result["contact"] = self.contact_state(prim, prim_path, enable=enable_contacts)
+            result["contact"] = self.contact_state(prim, prim_path, enable=enable_contacts, rigid_body=has_rb)
 
         return result
 

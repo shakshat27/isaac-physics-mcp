@@ -415,7 +415,9 @@ class IsaacAdapterBase(ABC):
         ...
 
     @abstractmethod
-    def get_physics_state(self, prim_path: str, enable_contacts: bool = False) -> Dict[str, Any]:
+    def get_physics_state(
+        self, prim_path: str, enable_contacts: bool = False, include_contact: bool = True
+    ) -> Dict[str, Any]:
         """Return physics state for a prim: rigid body, mass, velocities, contact.
 
         enable_contacts opts the prim in to contact reporting; see contact_state.
@@ -827,7 +829,7 @@ class IsaacAdapterBase(ABC):
                 return view
         return None
 
-    def contact_state(self, prim: Any, prim_path: str, enable: bool = False) -> Dict[str, Any]:
+    def contact_state(self, prim: Any, prim_path: str, enable: bool = False, rigid_body: bool = True) -> Dict[str, Any]:
         """Net contact force on a rigid body, or a labelled reason there is none.
 
         This replaced a hard-coded ``contacts: []``, which told an agent
@@ -845,6 +847,12 @@ class IsaacAdapterBase(ABC):
             return dynamics.contact_status(
                 dynamics.CONTACT_UNSUPPORTED,
                 "Contact forces are not available on the Newton engine; use PhysX (isaac-sim.sh).",
+            )
+        if not rigid_body:
+            return dynamics.contact_status(
+                dynamics.CONTACT_UNSUPPORTED,
+                "Net contact force is only readable on rigid bodies. This prim is a static collider "
+                "(no RigidBodyAPI); read the contact on the dynamic body touching it instead.",
             )
         try:
             has_schema = self.CONTACT_REPORT_SCHEMA in prim.GetAppliedSchemas()
@@ -869,10 +877,17 @@ class IsaacAdapterBase(ABC):
                 return dynamics.contact_status(
                     dynamics.CONTACT_UNAVAILABLE, f"could not enable contact reporting on {prim_path}: {exc}"
                 )
+            # Rebuild the view now so the agent need not stop_simulation (which resets the
+            # scene to its spawn pose); best effort, the stop/step path remains the fallback.
+            try:
+                self._refresh_stale_physics_view()
+            except Exception:
+                pass
             return dynamics.contact_status(
                 dynamics.CONTACT_PENDING,
-                "Contact reporting enabled. It takes effect once the physics view is rebuilt: call "
-                "stop_simulation, then step_simulation, then read get_physics_state again.",
+                "Contact reporting enabled. Step the simulation once and read get_physics_state again. "
+                "If it is still unavailable, stop_simulation then step_simulation rebuilds the view "
+                "(note: stop_simulation resets the scene to its spawn pose).",
             )
         view = self._contact_sim_view()
         if view is None:
@@ -881,7 +896,7 @@ class IsaacAdapterBase(ABC):
                 "No physics tensor view is available. Step the simulation at least once and retry.",
             )
         try:
-            dt = float(self.get_simulation_state().get("physics_dt", 1.0 / 60.0))
+            dt = float(self._physics_dt())
         except Exception:
             dt = 1.0 / 60.0
         result = dynamics.read_net_contact(view, prim_path, dt)
@@ -891,6 +906,15 @@ class IsaacAdapterBase(ABC):
                 "step_simulation to rebuild the view."
             )
         return result
+
+    def _physics_dt(self) -> float:
+        """Physics step from SimulationManager; cheap, unlike a full get_simulation_state."""
+        try:
+            from isaacsim.core.simulation_manager import SimulationManager
+
+            return float(SimulationManager.get_physics_dt())
+        except Exception:
+            return float(self.get_simulation_state().get("physics_dt", 1.0 / 60.0))
 
     def _stage_has_physics_scene(self) -> bool:
         """True when the stage carries at least one PhysicsScene prim."""

@@ -110,6 +110,8 @@ def _fake_adapter(engine="physx", view=None, dt=1 / 60):
         CONTACT_REPORT_SCHEMA=IsaacAdapterBase.CONTACT_REPORT_SCHEMA,
         _contact_sim_view=lambda: view,
         get_simulation_state=lambda: {"physics_dt": dt},
+        _physics_dt=lambda: dt,
+        _refresh_stale_physics_view=lambda: True,
     )
 
 
@@ -150,3 +152,30 @@ def test_contact_state_measures_when_enabled_and_view_present():
     out = IsaacAdapterBase.contact_state(_fake_adapter(view=_View()), _Prim(["PhysxContactReportAPI"]), "/p")
     assert out["status"] == dynamics.CONTACT_MEASURED
     assert out["net_force_magnitude"] == 3.0
+
+
+def test_contact_state_static_collider_is_unsupported_even_when_enabling():
+    out = IsaacAdapterBase.contact_state(_fake_adapter(), _Prim(), "/World/Table", enable=True, rigid_body=False)
+    assert out["status"] == dynamics.CONTACT_UNSUPPORTED
+    assert "rigid" in out["message"]
+
+
+def test_contact_state_enable_refreshes_view_without_stop(monkeypatch):
+    refreshed = []
+    adapter = _fake_adapter()
+    adapter._refresh_stale_physics_view = lambda: refreshed.append(1) or True
+
+    class _EnablePrim(_Prim):
+        pass
+
+    class _Api:
+        @staticmethod
+        def Apply(prim):
+            return types.SimpleNamespace(GetThresholdAttr=lambda: None)
+
+    fake_pxr = types.SimpleNamespace(PhysxSchema=types.SimpleNamespace(PhysxContactReportAPI=_Api))
+    monkeypatch.setitem(__import__("sys").modules, "pxr", fake_pxr)
+    out = IsaacAdapterBase.contact_state(adapter, _EnablePrim(), "/p", enable=True)
+    assert out["status"] == dynamics.CONTACT_PENDING
+    assert refreshed == [1]
+    assert "resets the scene" in out["message"]

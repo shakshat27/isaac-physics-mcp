@@ -29,7 +29,7 @@ else
   echo "Using existing virtual environment at: $REPO_ROOT/.venv"
 fi
 
-echo "Installing isaacsim-mcp-server and dependencies"
+echo "Installing isaac-physics-mcp and dependencies"
 uv pip install --python .venv/bin/python -e "."
 
 echo

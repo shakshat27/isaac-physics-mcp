@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Prefers the installed console script in the project virtual environment
-    (.venv\Scripts\isaacsim-mcp-server.exe), falling back to running the server
+    (.venv\Scripts\isaac-physics-mcp.exe), falling back to running the server
     module from source with the venv Python.
 
     The MCP server speaks JSON-RPC over stdio, so this script prints nothing to
@@ -32,7 +32,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot     = Split-Path -Parent $PSScriptRoot
-$installedCli = Join-Path $repoRoot '.venv\Scripts\isaacsim-mcp-server.exe'
+$installedCli = Join-Path $repoRoot '.venv\Scripts\isaac-physics-mcp.exe'
 $pythonBin    = Join-Path $repoRoot '.venv\Scripts\python.exe'
 $serverModule = Join-Path $repoRoot 'isaac_mcp\server.py'
 
@@ -45,7 +45,7 @@ if (-not $env:ISAAC_MCP_PORT) {
 $forward = @()
 if ($ServerArgs) { $forward = $ServerArgs }
 
-# Prefer the installed CLI entry point (pip install isaacsim-mcp-server).
+# Prefer the installed CLI entry point (pip install isaac-physics-mcp).
 if (Test-Path -LiteralPath $installedCli) {
     & $installedCli @forward
     exit $LASTEXITCODE
@@ -64,7 +64,7 @@ if ((Test-Path -LiteralPath $pythonBin) -and (Test-Path -LiteralPath $serverModu
     exit $code
 }
 
-[Console]::Error.WriteLine('Error: isaacsim-mcp-server not found.')
-[Console]::Error.WriteLine('Install via: pip install isaacsim-mcp-server')
+[Console]::Error.WriteLine('Error: isaac-physics-mcp not found.')
+[Console]::Error.WriteLine('Install via: pip install isaac-physics-mcp')
 [Console]::Error.WriteLine('Or set up the source venv: uv sync')
 exit 1

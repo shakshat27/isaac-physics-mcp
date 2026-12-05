@@ -13,7 +13,7 @@ We take the security of Isaac Sim MCP Server seriously. If you believe you have 
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please use [GitHub's private vulnerability reporting](https://github.com/whats2000/isaacsim-mcp-server/security/advisories/new) to submit your report.
+Instead, please use [GitHub's private vulnerability reporting](https://github.com/shakshat27/isaac-physics-mcp/security/advisories/new) to submit your report.
 
 ### What to Include
 

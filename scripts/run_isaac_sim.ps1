@@ -9,7 +9,7 @@
     search folder.
 
     The MCP extension opens a TCP socket (default localhost:8766) that the
-    isaacsim-mcp-server process connects to. Because that socket accepts
+    isaac-physics-mcp process connects to. Because that socket accepts
     arbitrary Python via the execute_script command, it is bound to localhost
     and must never be exposed to another host.
 
@@ -58,7 +58,7 @@ $extensionId  = 'isaac.sim.mcp_extension'
 $manifestPath = Join-Path $repoRoot "$extensionId\config\extension.toml"
 
 if (-not (Test-Path -LiteralPath $manifestPath)) {
-    throw "Extension manifest not found at: $manifestPath`nRun this script from inside the isaacsim-mcp-server checkout."
+    throw "Extension manifest not found at: $manifestPath`nRun this script from inside the isaac-physics-mcp checkout."
 }
 
 if (-not $Port) {

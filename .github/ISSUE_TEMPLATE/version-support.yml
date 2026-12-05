@@ -9,7 +9,7 @@ body:
         Use this template to request support for an Isaac Sim release this project does not yet cover, or to track the work of adding it.
         The supported range is listed in the README under **Prerequisites**.
 
-        Before you submit, please search the [existing issues](https://github.com/whats2000/isaacsim-mcp-server/issues?q=label%3A%22version+support%22) for the same release.
+        Before you submit, please search the [existing issues](https://github.com/shakshat27/isaac-physics-mcp/issues?q=label%3A%22version+support%22) for the same release.
 
   - type: input
     id: isaac-sim-version
@@ -65,4 +65,4 @@ body:
       label: Your contribution
       description: |
         Is there any way that you could help, e.g. by running the live sweep on that release or submitting a PR?
-        Make sure to read the [contributing guidelines](https://github.com/whats2000/isaacsim-mcp-server/blob/main/CONTRIBUTING.md).
+        Make sure to read the [contributing guidelines](https://github.com/shakshat27/isaac-physics-mcp/blob/main/CONTRIBUTING.md).

@@ -3,17 +3,18 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "isaacsim-mcp-server"
+name = "isaac-physics-mcp"
 dynamic = ["version"]
-description = "Control NVIDIA Isaac Sim 5.1.0 - 6.0.1 (PhysX + Newton) through MCP -- 43 tools for scene management, robot control, sensors, and simulation"
+description = "Physics an AI agent can read: an MCP server for NVIDIA Isaac Sim 5.1.0 - 6.0.1 (PhysX + Newton) -- scenes, robots, sensors, and measured contacts, forces and joint dynamics"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
+    { name = "Akshat Sharma" },
     { name = "omni-mcp" },
     { name = "whats2000" },
 ]
-keywords = ["mcp", "isaac-sim", "robotics", "simulation", "nvidia"]
+keywords = ["mcp", "isaac-sim", "robotics", "simulation", "nvidia", "physics", "ai-agents"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -48,11 +49,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/whats2000/isaacsim-mcp-server"
-Repository = "https://github.com/whats2000/isaacsim-mcp-server"
-Issues = "https://github.com/whats2000/isaacsim-mcp-server/issues"
+Homepage = "https://github.com/shakshat27/isaac-physics-mcp"
+Repository = "https://github.com/shakshat27/isaac-physics-mcp"
+Issues = "https://github.com/shakshat27/isaac-physics-mcp/issues"
 
 [project.scripts]
+isaac-physics-mcp = "isaac_mcp.server:main"
+# Legacy entry point, so MCP client configs written for the upstream project keep working.
 isaacsim-mcp-server = "isaac_mcp.server:main"
 
 [tool.hatch.version]

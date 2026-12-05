@@ -1,11 +1,15 @@
 # Changelog
 
-All notable changes to the isaacsim-mcp-server project will be documented in this file.
+All notable changes to Isaac Physics MCP will be documented in this file. Entries up to 0.6.1 predate the fork from
+[whats2000/isaacsim-mcp-server](https://github.com/whats2000/isaacsim-mcp-server); their issue links point there.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+- **Project renamed to Isaac Physics MCP** (`isaac-physics-mcp`), now focused on physics reads for AI agents. The CLI is `isaac-physics-mcp`; `isaacsim-mcp-server` remains as a legacy alias.
 
 ### Added
 - **`set_drive_params` writes a joint drive's gains** in the units `get_joint_config` reports, converting to USD's per-degree storage. Before it, `execute_script` was the only write path, and writing a reported gain raw made the drive 57.3x stiffer with no error. On Newton the running solver keeps its old gain, and the response says so.

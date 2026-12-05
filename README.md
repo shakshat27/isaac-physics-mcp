@@ -1,50 +1,58 @@
-# Isaac Sim MCP Server
+# Isaac Physics MCP
 
-<!-- mcp-name: io.github.whats2000/isaacsim-mcp-server -->
+<!-- mcp-name: io.github.shakshat27/isaac-physics-mcp -->
 
-[![PyPI version](https://img.shields.io/pypi/v/isaacsim-mcp-server)](https://pypi.org/project/isaacsim-mcp-server/)
 [![Isaac Sim 5.1.0 - 6.0.1](https://img.shields.io/badge/Isaac_Sim-5.1.0_--_6.0.1-76b900)](https://developer.nvidia.com/isaac-sim)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![MCP Quality](https://archestra.ai/mcp-catalog/api/badge/quality/whats2000/isaacsim-mcp-server)](https://archestra.ai/mcp-catalog/api/badge/quality/whats2000/isaacsim-mcp-server)
-[![isaacsim-mcp-server MCP server](https://glama.ai/mcp/servers/whats2000/isaacsim-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/whats2000/isaacsim-mcp-server)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/shakshat27/isaac-physics-mcp)](https://github.com/shakshat27/isaac-physics-mcp/commits)
 
-> Natural language control for NVIDIA Isaac Sim through the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP).
+> **Physics an AI agent can actually read.** An MCP server for NVIDIA Isaac Sim that lets
+> agents in Claude Code, Cursor, VS Code and other MCP clients build scenes, drive robots,
+> and -- above all -- *measure* what the simulation is doing: forces, contacts, joint
+> dynamics and motion, with every unmeasured value labelled instead of faked.
 
-Connect any MCP-compatible IDE (Cursor, VS Code, Claude Code, Windsurf, Antigravity, JetBrains) to a running Isaac Sim instance and control it with plain-English prompts -- create robots, build scenes, run simulations, and debug physics all from your editor.
-
-![Robot Simulate Demo](https://raw.githubusercontent.com/whats2000/isaacsim-mcp-server/main/media/franka_pick_place.gif)
+![Robot Simulate Demo](https://raw.githubusercontent.com/shakshat27/isaac-physics-mcp/main/media/franka_pick_place.gif)
 
 ---
+
+## Why Isaac Physics MCP
+
+Most simulator integrations let an agent *act*. Debugging a robot needs it to *see*: is the
+gripper touching the cube, how hard is the joint pushing, is that body actually moving or
+did the read fail? Isaac Physics MCP is built around that loop.
+
+**Physics-reading roadmap**
+
+- [x] Step-and-observe on a frozen timeline -- exact frame counts, positions and velocities in one call
+- [x] Provenance on every joint read -- a drive-target echo is never passed off as a measurement
+- [ ] **Contact forces** -- net force and `in_contact` per body, with explicit status when reporting is off *(in testing)*
+- [ ] **Joint dynamics** -- per-joint velocity and measured effort in `get_joint_config` and `step_simulation` *(in testing)*
+- [ ] Rich rigid-body state -- orientation, inertia, center of mass, friction/restitution, sleep state
+- [ ] Multi-frame observation -- step N frames and get a sampled trajectory back in one call
+- [ ] Consistent velocity reads and warnings across Isaac Sim 5.1 and 6.0
 
 ## Highlights
 
 - **43 tools** across 9 categories -- scene, objects, lighting, robots, sensors, materials, assets, simulation, graphs
 - **107+ robots** auto-discovered from the Isaac Sim asset library (Franka, UR, Unitree, Boston Dynamics, and more)
-- **Step-and-observe** debugging -- step the simulation and inspect prim positions, joint states, and physics in one call
 - **Hot-reload** -- iterate on Python controllers without restarting Isaac Sim
 - **Multi-instance** -- run multiple Isaac Sim sessions side by side on different ports
 - Built for **Isaac Sim 5.1.0 - 6.0.1** (PhysX + Newton) with a modular adapter layer for version isolation
+- **Linux and Windows** launchers
 
 ---
 
 ## Installation
 
-### Option A: pip install (recommended)
-
 ```bash
-pip install isaacsim-mcp-server
+git clone https://github.com/shakshat27/isaac-physics-mcp
+cd isaac-physics-mcp
+./scripts/setup_python_env.sh      # Windows: uv sync
 ```
 
-This installs the MCP server and the `isaacsim-mcp-server` CLI. You still need the Isaac Sim extension from the repo (see [Launching Isaac Sim](#2-launch-isaac-sim-with-the-extension) below).
-
-### Option B: From source
-
-```bash
-git clone https://github.com/whats2000/isaacsim-mcp-server
-cd isaacsim-mcp-server
-./scripts/setup_python_env.sh
-```
+This installs the MCP server and the `isaac-physics-mcp` CLI into `.venv`, alongside the
+Isaac Sim extension in `isaac.sim.mcp_extension/`. A PyPI release is planned.
 
 ### Requirements
 
@@ -156,7 +164,7 @@ equivalent, which wraps the PowerShell launcher `scripts\run_mcp_server.ps1`.
 <summary><strong>Claude Code (CLI)</strong></summary>
 
 ```bash
-claude mcp add isaac-sim /path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh
+claude mcp add isaac-sim /path/to/isaac-physics-mcp/scripts/run_mcp_server.sh
 ```
 
 Or edit `~/.claude.json` / `.mcp.json`:
@@ -165,7 +173,7 @@ Or edit `~/.claude.json` / `.mcp.json`:
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -174,7 +182,7 @@ Or edit `~/.claude.json` / `.mcp.json`:
 On Windows, wrap the PowerShell launcher:
 
 ```bash
-claude mcp add isaac-sim -- powershell -NoProfile -ExecutionPolicy Bypass -File C:\path\to\isaacsim-mcp-server\scripts\run_mcp_server.ps1
+claude mcp add isaac-sim -- powershell -NoProfile -ExecutionPolicy Bypass -File C:\path\to\isaac-physics-mcp\scripts\run_mcp_server.ps1
 ```
 
 ```json
@@ -182,7 +190,7 @@ claude mcp add isaac-sim -- powershell -NoProfile -ExecutionPolicy Bypass -File 
   "mcpServers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -199,7 +207,7 @@ Create `.vscode/mcp.json` in your workspace:
 {
   "servers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -212,7 +220,7 @@ On Windows, wrap the PowerShell launcher:
   "servers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -229,7 +237,7 @@ Open **Cursor Settings > MCP**, or edit `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -242,7 +250,7 @@ On Windows, wrap the PowerShell launcher:
   "mcpServers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -263,7 +271,7 @@ Edit the config file for your platform:
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -276,7 +284,7 @@ On Windows, wrap the PowerShell launcher:
   "mcpServers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -293,7 +301,7 @@ Open **Windsurf Settings > MCP** or edit `~/.codeium/windsurf/mcp_config.json`:
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -306,7 +314,7 @@ On Windows, wrap the PowerShell launcher:
   "mcpServers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -325,7 +333,7 @@ Open the agent side panel, click **…** > **MCP Servers** > **Manage MCP Server
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     }
   }
 }
@@ -338,7 +346,7 @@ On Windows, wrap the PowerShell launcher:
   "mcpServers": {
     "isaac-sim": {
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaacsim-mcp-server\\scripts\\run_mcp_server.ps1"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\path\\to\\isaac-physics-mcp\\scripts\\run_mcp_server.ps1"]
     }
   }
 }
@@ -350,11 +358,11 @@ On Windows, wrap the PowerShell launcher:
 <summary><strong>JetBrains IDEs</strong></summary>
 
 Go to **Settings > Tools > AI Assistant > MCP Servers** and add the server, with
-the command `/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh`. See the
+the command `/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh`. See the
 [JetBrains MCP docs](https://www.jetbrains.com/help/ai-assistant/configure-an-mcp-server.html) for details.
 
 On Windows, set the command to `powershell` and the arguments to
-`-NoProfile -ExecutionPolicy Bypass -File C:\path\to\isaacsim-mcp-server\scripts\run_mcp_server.ps1`.
+`-NoProfile -ExecutionPolicy Bypass -File C:\path\to\isaac-physics-mcp\scripts\run_mcp_server.ps1`.
 
 </details>
 
@@ -374,7 +382,7 @@ Add a Franka robot at the origin and a Go1 quadruped at [2, 0, 0].
 MCP Client (IDE)
       |
       v
-isaacsim-mcp-server          (PyPI package / CLI)
+isaac-physics-mcp            (MCP server / CLI)
       |
       v  TCP socket (localhost:8766)
       |
@@ -435,10 +443,10 @@ you start.
 
 | Affects | What happens | Issue |
 |---|---|---|
-| 6.0 Newton | Joint drives do not converge — a commanded target is overshot and the joint keeps going, and joint limits are not enforced. Scene setup, stepping and inspection are fine; run motion work on PhysX (`isaac-sim.sh`). | [#21](https://github.com/whats2000/isaacsim-mcp-server/issues/21) |
-| 6.0 | The first RTX camera created in a session cannot be removed. `create_camera` warns once when it hands you that camera. | [#20](https://github.com/whats2000/isaacsim-mcp-server/issues/20) |
-| 5.1 | `get_lidar_point_cloud` fills on roughly a third of reads, so a caller must retry. A lidar created while the timeline is running never fills at all — create it stopped. | [#31](https://github.com/whats2000/isaacsim-mcp-server/issues/31) |
-| 5.1 | An RTX lidar prim cannot be deleted; the prim is left behind as a `Camera`. `create_lidar` refuses such a path and names a free one. | [#25](https://github.com/whats2000/isaacsim-mcp-server/issues/25) |
+| 6.0 Newton | Joint drives do not converge — a commanded target is overshot and the joint keeps going, and joint limits are not enforced. Scene setup, stepping and inspection are fine; run motion work on PhysX (`isaac-sim.sh`). | [upstream #21](https://github.com/whats2000/isaacsim-mcp-server/issues/21) |
+| 6.0 | The first RTX camera created in a session cannot be removed. `create_camera` warns once when it hands you that camera. | [upstream #20](https://github.com/whats2000/isaacsim-mcp-server/issues/20) |
+| 5.1 | `get_lidar_point_cloud` fills on roughly a third of reads, so a caller must retry. A lidar created while the timeline is running never fills at all — create it stopped. | [upstream #31](https://github.com/whats2000/isaacsim-mcp-server/issues/31) |
+| 5.1 | An RTX lidar prim cannot be deleted; the prim is left behind as a `Camera`. `create_lidar` refuses such a path and names a free one. | [upstream #25](https://github.com/whats2000/isaacsim-mcp-server/issues/25) |
 
 ---
 
@@ -477,10 +485,10 @@ Run multiple Isaac Sim sessions side by side. Each uses a different port (auto-a
 
 ```bash
 # First instance (default port 8766)
-claude mcp add isaac-sim /path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh
+claude mcp add isaac-sim /path/to/isaac-physics-mcp/scripts/run_mcp_server.sh
 
 # Second instance (port 8767)
-claude mcp add isaac-sim-2 -e ISAAC_MCP_PORT=8767 -- /path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh
+claude mcp add isaac-sim-2 -e ISAAC_MCP_PORT=8767 -- /path/to/isaac-physics-mcp/scripts/run_mcp_server.sh
 ```
 
 <details>
@@ -490,10 +498,10 @@ claude mcp add isaac-sim-2 -e ISAAC_MCP_PORT=8767 -- /path/to/isaacsim-mcp-serve
 {
   "mcpServers": {
     "isaac-sim": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh"
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh"
     },
     "isaac-sim-2": {
-      "command": "/path/to/isaacsim-mcp-server/scripts/run_mcp_server.sh",
+      "command": "/path/to/isaac-physics-mcp/scripts/run_mcp_server.sh",
       "env": { "ISAAC_MCP_PORT": "8767" }
     }
   }
@@ -599,8 +607,12 @@ Note: `--ext-folder` must point to the **repo root**, not to `isaac.sim.mcp_exte
 
 ## Contributing
 
-Pull requests are welcome. Improvements to tools, docs, adapters, and tests are all useful.
+Pull requests are welcome -- especially new physics reads, adapter fixes, and live-verified bug reports. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT License. Copyright (c) 2023-2025 omni-mcp, Copyright (c) 2026 whats2000. See [LICENSE](LICENSE).
+MIT License. Copyright (c) 2026 Akshat Sharma; portions Copyright (c) 2023-2025 omni-mcp and (c) 2026 whats2000. See [LICENSE](LICENSE).
+
+## Acknowledgements
+
+Isaac Physics MCP began as a fork of [whats2000/isaacsim-mcp-server](https://github.com/whats2000/isaacsim-mcp-server), which itself builds on omni-mcp. Thanks to both projects.

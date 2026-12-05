@@ -24,8 +24,8 @@ Thank you for your interest in contributing to Isaac Sim MCP Server! We welcome 
 1. Fork the repository and clone your fork:
 
    ```bash
-   git clone https://github.com/<your-username>/isaacsim-mcp-server.git
-   cd isaacsim-mcp-server
+   git clone https://github.com/<your-username>/isaac-physics-mcp.git
+   cd isaac-physics-mcp
    ```
 
 2. Install dependencies:
@@ -51,13 +51,13 @@ uv run ruff format .
 
 ## Did You Find a Bug?
 
-- **Ensure the bug was not already reported** by searching the existing [GitHub Issues](https://github.com/whats2000/isaacsim-mcp-server/issues).
-- If you cannot find an open issue addressing the problem, [open a new one](https://github.com/whats2000/isaacsim-mcp-server/issues/new/choose). Use the **Bug Report** template and fill in as much detail as possible.
+- **Ensure the bug was not already reported** by searching the existing [GitHub Issues](https://github.com/shakshat27/isaac-physics-mcp/issues).
+- If you cannot find an open issue addressing the problem, [open a new one](https://github.com/shakshat27/isaac-physics-mcp/issues/new/choose). Use the **Bug Report** template and fill in as much detail as possible.
 
 ## Do You Want to Request a Feature?
 
-- Check the [existing feature requests](https://github.com/whats2000/isaacsim-mcp-server/issues?q=label%3A%22Feature+request%22) to see if someone has already proposed it.
-- If not, [open a new feature request](https://github.com/whats2000/isaacsim-mcp-server/issues/new/choose) using the **Feature Request** template.
+- Check the [existing feature requests](https://github.com/shakshat27/isaac-physics-mcp/issues?q=label%3A%22Feature+request%22) to see if someone has already proposed it.
+- If not, [open a new feature request](https://github.com/shakshat27/isaac-physics-mcp/issues/new/choose) using the **Feature Request** template.
 
 ## Create a Pull Request
 
@@ -111,7 +111,7 @@ uv run ruff format .
 ## Project Structure
 
 ```
-isaacsim-mcp-server/
+isaac-physics-mcp/
 ├── isaac_mcp/              # Main MCP server package
 │   └── tools/              # Tool implementations (9 categories)
 ├── isaac.sim.mcp_extension/ # Isaac Sim extension module
@@ -136,6 +136,6 @@ By contributing, you agree that your contributions will be licensed under the [M
 
 ## Questions?
 
-If you have questions about contributing, feel free to open a [Discussion](https://github.com/whats2000/isaacsim-mcp-server/discussions) or an issue.
+If you have questions about contributing, feel free to open a [Discussion](https://github.com/shakshat27/isaac-physics-mcp/discussions) or an issue.
 
 Thank you for helping improve Isaac Sim MCP Server!

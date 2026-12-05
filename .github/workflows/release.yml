@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/isaacsim-mcp-server
+      url: https://pypi.org/p/isaac-physics-mcp
     steps:
       - uses: actions/checkout@v4
 
@@ -92,14 +92,14 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           for _ in $(seq 1 30); do
-            if curl -sf "https://pypi.org/pypi/isaacsim-mcp-server/$VERSION/json" > /dev/null; then
-              echo "isaacsim-mcp-server $VERSION is on PyPI"
+            if curl -sf "https://pypi.org/pypi/isaac-physics-mcp/$VERSION/json" > /dev/null; then
+              echo "isaac-physics-mcp $VERSION is on PyPI"
               exit 0
             fi
-            echo "waiting for isaacsim-mcp-server $VERSION on PyPI..."
+            echo "waiting for isaac-physics-mcp $VERSION on PyPI..."
             sleep 10
           done
-          echo "::error::isaacsim-mcp-server $VERSION never appeared on PyPI"
+          echo "::error::isaac-physics-mcp $VERSION never appeared on PyPI"
           exit 1
 
       - name: Install mcp-publisher

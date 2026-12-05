@@ -1,13 +1,13 @@
-name: isaacsim-mcp-server
-description: Control NVIDIA Isaac Sim robotics simulator through MCP -- 42 tools for scene management, robot control, sensors, and simulation
+name: isaac-physics-mcp
+description: Physics an AI agent can read: control and measure NVIDIA Isaac Sim through MCP -- scenes, robots, sensors, contacts and joint dynamics
 license: MIT
-homepage: https://github.com/whats2000/isaacsim-mcp-server
+homepage: https://github.com/shakshat27/isaac-physics-mcp
 
 install:
-  pip: isaacsim-mcp-server
+  pip: isaac-physics-mcp
 
 start:
-  command: isaacsim-mcp-server
+  command: isaac-physics-mcp
 
 tags:
   - robotics

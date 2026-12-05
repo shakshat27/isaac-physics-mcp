@@ -127,7 +127,7 @@ physics for the whole session and only restarting Isaac Sim recovers it.
 """
 
 mcp = FastMCP(
-    "IsaacSimMCP",
+    "IsaacPhysicsMCP",
     instructions=_INSTRUCTIONS,
     lifespan=server_lifespan,
 )

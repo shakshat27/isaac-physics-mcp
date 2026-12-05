@@ -36,7 +36,7 @@ Only one Isaac Sim instance can run per GPU, so these are sequential runs.
 ## Before submitting
 
 - [ ] This PR fixes a typo or improves the docs (you can dismiss the other checks if that's the case).
-- [ ] Did you read the [contributor guidelines](https://github.com/whats2000/isaacsim-mcp-server/blob/main/CONTRIBUTING.md)?
+- [ ] Did you read the [contributor guidelines](https://github.com/shakshat27/isaac-physics-mcp/blob/main/CONTRIBUTING.md)?
 - [ ] Was this discussed/approved via a GitHub issue? Please add a link to it if that's the case.
 - [ ] Did you make sure to update the documentation with your changes?
 - [ ] Did you run the linter (`ruff check . && ruff format .`)?

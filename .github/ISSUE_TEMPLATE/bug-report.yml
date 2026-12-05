@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for taking the time to fill out this bug report!
 
-        Before you submit, please search the [existing issues](https://github.com/whats2000/isaacsim-mcp-server/issues) to make sure this hasn't been reported already.
+        Before you submit, please search the [existing issues](https://github.com/shakshat27/isaac-physics-mcp/issues) to make sure this hasn't been reported already.
 
   - type: textarea
     id: system-info
@@ -19,13 +19,13 @@ body:
         - OS and version
         - Python version
         - Isaac Sim version
-        - isaacsim-mcp-server version
+        - isaac-physics-mcp version
         - GPU model and driver version
       placeholder: |
         - OS: Ubuntu 22.04
         - Python: 3.10.12
         - Isaac Sim: 4.5.0
-        - isaacsim-mcp-server: 0.5.2
+        - isaac-physics-mcp: 0.5.2
         - GPU: NVIDIA RTX 4090, Driver 550.xx
     validations:
       required: true

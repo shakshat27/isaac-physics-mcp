@@ -1,7 +1,7 @@
 [package]
-name = "isaacsim-mcp-server"
+name = "isaac-physics-mcp"
 version = "0.6.1"
-title = "Isaac Sim MCP Server"
+title = "Isaac Physics MCP"
 description = "MCP server extension for Isaac Sim to enable communication with Claude and other AI assistants"
 category = "Robotics"
 keywords = ["mcp", "server", "socket", "simulation", "robotics"]

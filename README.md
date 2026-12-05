@@ -12,7 +12,7 @@
 > and -- above all -- *measure* what the simulation is doing: forces, contacts, joint
 > dynamics and motion, with every unmeasured value labelled instead of faked.
 
-![Robot Simulate Demo](https://raw.githubusercontent.com/shakshat27/isaac-physics-mcp/main/media/franka_pick_place.gif)
+<!-- Screenshots / recordings of Isaac Physics MCP go here (media/). -->
 
 ---
 
@@ -532,9 +532,9 @@ This creates a launcher that auto-assigns ports, waits for the extension socket,
 
 ---
 
-## Demo: Franka Pick-and-Place
+## Example: Franka Pick-and-Place
 
-A ready-to-run demo at `demo/franka_pick_place.py` using RMPflow for motion planning:
+A ready-to-run example at `demo/franka_pick_place.py` using RMPflow for motion planning:
 
 ```text
 Please use the Isaac MCP tool complete this:
